@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Aucune ressource externe : seule cette page et son script (empreinte) sont autorisés. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-PBoswZHuE9f3jw1Rh/rgq0/FHVQAljSkhcYjv/Z/wpc='; form-action 'none'; base-uri 'none'" />
+  <!-- Page d'origine transmise au téléchargement : Setup y lit le serveur (identifiants publics uniquement). -->
+  <meta name="referrer" content="unsafe-url" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Livechat – Téléchargement</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+           font-family: "Segoe UI", system-ui, sans-serif; background: #121212; color: #fff; }
+    .box { text-align: center; max-width: 460px; padding: 24px; }
+    ol { text-align: left; color: #ccc; line-height: 1.6; }
+    button { margin: 8px 4px 0; padding: 10px 20px; border: 0; border-radius: 10px; background: #00C853; color: #06240F;
+             font: 600 15px "Segoe UI", sans-serif; cursor: pointer; }
+    button.alt { background: #2a2a2a; color: #fff; }
+    small { color: #777; display: block; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Livechat</h2>
+    <p id="msg">Préparation du téléchargement…</p>
+    <ol>
+      <li>Lance <b>LivechatSetup.exe</b> (dans tes téléchargements).</li>
+      <li>Au premier lancement, le Launcher te ramène sur le serveur<span id="srv"></span> : clique sur <b>Installer / lier mon Livechat</b>, puis <b>Lier</b>.</li>
+    </ol>
+    <button id="dl">Relancer le téléchargement</button>
+    <button id="back" class="alt" hidden>Retourner sur Discord</button>
+    <small>Rien n'est envoyé : cette page ne fait que lancer le téléchargement depuis GitHub.</small>
+  </div>
+  <script>(function () {
+  "use strict";
+  // Serveur et salon d'origine (identifiants publics, aucun secret) : le navigateur les note sur
+  // le fichier téléchargé (page d'origine), Setup les relit pour te ramener ensuite sur ce salon.
+  var q = new URLSearchParams(location.search);
+  var g = q.get("g") || "", c = q.get("c") || "", n = (q.get("n") || "").slice(0, 60);
+  var ok = /^\d{17,20}$/.test(g) && /^\d{17,20}$/.test(c);
+  var setup = "https://github.com/Pandoch/livechat-overlay/releases/latest/download/LivechatSetup.exe";
+  var msg = document.getElementById("msg");
+  var back = document.getElementById("back");
+  if (n) document.getElementById("srv").textContent = " (" + n + ")";
+  if (ok) {
+    back.hidden = false;
+    back.onclick = function () { window.location.href = "discord://-/channels/" + g + "/" + c; };
+  }
+  document.getElementById("dl").onclick = function () { window.location.href = setup; };
+  msg.textContent = "Le téléchargement de LivechatSetup.exe commence…";
+  setTimeout(function () { window.location.href = setup; }, 300);
+})();
+</script>
+</body>
+</html>
